@@ -14,10 +14,22 @@ from pathlib import Path
 # CONFIG
 # ═══════════════════════════════════════════════════════
 HERMES_ENV = Path.home() / "AppData/Local/hermes/.env"
-OUTPUT_LOG = Path.home() / "Projects/erdos-straus/verified_solutions.jsonl"
+OUTPUT_LOG = Path("./KAGGLE_OUTPUT_RECORD.jsonl")
 
 def get_deepseek_key():
-    """Extract DeepSeek API key from .env"""
+    """Extract DeepSeek API key from .env or os.environ"""
+    # 1. Check OS environment (Kaggle secrets)
+    if "DEEPSEEK_API_KEY" in os.environ:
+        return os.environ["DEEPSEEK_API_KEY"]
+    
+    # 2. Try Kaggle UserSecretsClient
+    try:
+        from kaggle_secrets import UserSecretsClient
+        return UserSecretsClient().get_secret("DEEPSEEK_API_KEY")
+    except Exception:
+        pass
+
+    # 3. Check local Hermes env
     if not HERMES_ENV.exists():
         return None
     with open(HERMES_ENV) as f:
@@ -92,7 +104,7 @@ def main():
     print(f"Key: ...{api_key[-6:]}")
     
     # Read latest output
-    output_file = Path.home() / "Projects/erdos-straus/KAGGLE_OUTPUT_RECORD.jsonl"
+    output_file = Path("./KAGGLE_OUTPUT_RECORD.jsonl")
     if not output_file.exists():
         print("✗ No output file — run the sieve first")
         return

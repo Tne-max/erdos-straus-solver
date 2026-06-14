@@ -342,6 +342,14 @@ def main():
         "cost": round(2.89 * total_runtime / 3600, 4)
     }))
 
+    try:
+        import deepseek_verifier
+        print("\n" + "=" * 60)
+        print("RUNNING DEEPSEEK VERIFIER ON TOP-N RESULTS")
+        deepseek_verifier.main()
+    except Exception as e:
+        print(f"\nError running deepseek verifier: {e}")
+
 
 if __name__ == "__main__":
     main()
